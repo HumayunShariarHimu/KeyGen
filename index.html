@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KeyGen</title>
+<style>
+/* Reset & base */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#0f0f0f; color:#fff; display:flex; flex-direction:column; min-height:100vh; }
+
+/* Header */
+h1 {
+    text-align:center;
+    margin:20px 0;
+    font-size:2.2rem;
+    background: linear-gradient(90deg,#00ffcc,#00aaff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Controls */
+#controls {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+input, button {
+    padding:10px 15px;
+    font-size:16px;
+    border-radius:6px;
+    border:none;
+    outline:none;
+}
+input { width:100px; text-align:center; }
+button { background: linear-gradient(90deg,#00ffcc,#00aaff); color:#111; cursor:pointer; transition:0.3s; font-weight:bold; }
+button:hover { opacity:0.85; transform:translateY(-2px); }
+
+/* Status */
+#status { text-align:center; margin-bottom:10px; font-size:14px; color:#ccc; }
+
+/* Output container */
+#output {
+    flex:1;
+    max-height:500px;
+    overflow-y:auto;
+    background:#1b1b1b;
+    padding:15px;
+    border-radius:12px;
+    margin:0 10px;
+    box-shadow: 0 0 15px rgba(0,255,204,0.2);
+}
+
+/* Each permutation */
+.comb-container {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background: #222;
+    padding:8px 12px;
+    margin:5px 0;
+    border-radius:8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    flex-wrap:wrap;
+    transition:0.2s;
+}
+.comb-container:hover { background:#333; transform:scale(1.02); }
+.comb-text { font-family: monospace; font-size:15px; word-break:break-word; flex:1; }
+
+/* Copy Button */
+.copy-btn {
+    padding:5px 10px;
+    font-size:13px;
+    cursor:pointer;
+    background: linear-gradient(90deg,#00aaff,#00ffcc);
+    color:#111;
+    border:none;
+    border-radius:5px;
+    font-weight:bold;
+    transition:0.2s;
+}
+.copy-btn:hover { opacity:0.85; transform:translateY(-1px); }
+
+/* Footer */
+footer {
+    text-align:center;
+    padding:15px 0;
+    background:#0f0f0f;
+    margin-top:auto;
+    border-top:1px solid #333;
+    font-size:14px;
+    color:#888;
+}
+
+/* Responsive */
+@media(max-width:600px){
+    #controls { flex-direction:column; align-items:center; }
+    .comb-container { flex-direction:column; align-items:flex-start; gap:5px; }
+}
+</style>
+</head>
+<body>
+
+<h1>KeyGen</h1>
+
+<div id="controls">
+  <label>Max Length (N ≤ 3 recommended): 
+    <input type="number" id="maxLen" value="2" min="1" max="3">
+  </label>
+  <button onclick="startGeneration()">Generate</button>
+</div>
+
+<div id="status">Waiting...</div>
+<div id="output"></div>
+
+<footer>Humayun Shariar Himu</footer>
+
+<script>
+const chars = [
+'a','b','c','d','e','f','g','h','i','j','k','l','m',
+'n','o','p','q','r','s','t','u','v','w','x','y','z',
+'A','B','C','D','E','F','G','H','I','J','K','L','M',
+'N','O','P','Q','R','S','T','U','V','W','X','Y','Z',
+'0','1','2','3','4','5','6','7','8','9',
+'`','~','!','@','#','$','%','^','&','*','(',')',
+'-','_','=','+','[',']','{','}','\\','|',';',
+':',"'",'"','.',',','<','>','/','?'
+];
+
+let running=false;
+
+function startGeneration(){
+  if(running) return;
+  running=true;
+
+  const N = parseInt(document.getElementById("maxLen").value);
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+  output.innerHTML="";
+  status.textContent="Starting generation...";
+
+  let batchSize = 100; 
+  let addedCount=0;
+
+  function* permute(array,length){
+    if(length===1){
+      for(let i=0;i<array.length;i++) yield array[i];
+    } else {
+      for(let i=0;i<array.length;i++){
+        let rest = array.slice(0,i).concat(array.slice(i+1));
+        for(let sub of permute(rest,length-1)) yield array[i]+sub;
+      }
+    }
+  }
+
+  let currentLength=1;
+  let permGen=permute(chars,currentLength);
+
+  function loadBatch(){
+    let count=0;
+    while(count<batchSize){
+      let next = permGen.next();
+      if(next.done){
+        if(currentLength<N){
+          currentLength++;
+          permGen = permute(chars,currentLength);
+          continue;
+        } else {
+          status.textContent=`Done! Total ${addedCount} items generated.`;
+          running=false;
+          return;
+        }
+      }
+      addItem(next.value);
+      addedCount++;
+      count++;
+    }
+    status.textContent=`Generating length ${currentLength}... Total items: ${addedCount}`;
+    setTimeout(loadBatch,0);
+  }
+
+  function addItem(str){
+    const div=document.createElement("div");
+    div.className="comb-container";
+    const span=document.createElement("span");
+    span.className="comb-text";
+    span.textContent=str;
+    const btn=document.createElement("button");
+    btn.className="copy-btn";
+    btn.textContent="Copy";
+    btn.onclick=()=>{
+      navigator.clipboard.writeText(str);
+      btn.textContent="Copied!";
+      setTimeout(()=>btn.textContent="Copy",800);
+    };
+    div.appendChild(span);
+    div.appendChild(btn);
+    output.appendChild(div);
+  }
+
+  loadBatch();
+}
+</script>
+
+</body>
+</html>
