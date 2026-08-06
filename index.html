@@ -1,208 +1,1373 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KeyGen</title>
-<style>
-/* Reset & base */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#0f0f0f; color:#fff; display:flex; flex-direction:column; min-height:100vh; }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>KeyGen</title>
+    <style>
+        /* ===== CSS Variables / Theming ===== */
+        :root {
+            --bg: #0f0f0f;
+            --bg2: #1b1b1b;
+            --bg3: #222;
+            --bg4: #2a2a2a;
+            --text: #f0f0f0;
+            --text2: #aaa;
+            --border: #333;
+            --shadow: rgba(0, 255, 204, 0.15);
+            --gradient: linear-gradient(135deg, #00ffcc, #00aaff);
+            --btn-text: #111;
+            --card-hover: #333;
+            --scrollbar: #444;
+            --scrollbar-track: #1b1b1b;
+            --badge-bg: #00ffcc33;
+            --badge-text: #00ffcc;
+            --input-bg: #1a1a1a;
+            --input-border: #333;
+            --input-text: #f0f0f0;
+            --progress-bg: #2a2a2a;
+            --progress-fill: linear-gradient(90deg, #00ffcc, #00aaff);
+            --copy-btn-bg: linear-gradient(135deg, #00aaff, #00ffcc);
+            --footer-border: #333;
+        }
 
-/* Header */
-h1 {
-    text-align:center;
-    margin:20px 0;
-    font-size:2.2rem;
-    background: linear-gradient(90deg,#00ffcc,#00aaff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
+        [data-theme="light"] {
+            --bg: #f5f5f7;
+            --bg2: #ffffff;
+            --bg3: #e8e8ec;
+            --bg4: #d4d4d8;
+            --text: #1a1a1a;
+            --text2: #555;
+            --border: #ccc;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --card-hover: #d8d8dc;
+            --scrollbar: #bbb;
+            --scrollbar-track: #f0f0f0;
+            --badge-bg: #00aaff33;
+            --badge-text: #0077bb;
+            --input-bg: #ffffff;
+            --input-border: #ccc;
+            --input-text: #1a1a1a;
+            --progress-bg: #e0e0e0;
+            --footer-border: #ddd;
+        }
 
-/* Controls */
-#controls {
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:10px;
-    margin-bottom:15px;
-}
-input, button {
-    padding:10px 15px;
-    font-size:16px;
-    border-radius:6px;
-    border:none;
-    outline:none;
-}
-input { width:100px; text-align:center; }
-button { background: linear-gradient(90deg,#00ffcc,#00aaff); color:#111; cursor:pointer; transition:0.3s; font-weight:bold; }
-button:hover { opacity:0.85; transform:translateY(-2px); }
+        /* ===== Reset & Base ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+            padding: 0 12px;
+        }
 
-/* Status */
-#status { text-align:center; margin-bottom:10px; font-size:14px; color:#ccc; }
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar);
+            border-radius: 8px;
+        }
 
-/* Output container */
-#output {
-    flex:1;
-    max-height:500px;
-    overflow-y:auto;
-    background:#1b1b1b;
-    padding:15px;
-    border-radius:12px;
-    margin:0 10px;
-    box-shadow: 0 0 15px rgba(0,255,204,0.2);
-}
+        /* ===== Header ===== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .app-header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .theme-toggle {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: var(--text);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
 
-/* Each permutation */
-.comb-container {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    background: #222;
-    padding:8px 12px;
-    margin:5px 0;
-    border-radius:8px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-    flex-wrap:wrap;
-    transition:0.2s;
-}
-.comb-container:hover { background:#333; transform:scale(1.02); }
-.comb-text { font-family: monospace; font-size:15px; word-break:break-word; flex:1; }
+        /* ===== Controls ===== */
+        .controls-card {
+            background: var(--bg2);
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin: 8px 0 14px;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+            transition: background 0.3s, border 0.3s;
+        }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .controls-row:last-child {
+            margin-bottom: 0;
+        }
+        .controls-row label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .controls-row input[type="number"],
+        .controls-row input[type="text"] {
+            background: var(--input-bg);
+            color: var(--input-text);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.95rem;
+            width: 72px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .controls-row input[type="text"] {
+            width: 100%;
+            min-width: 160px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            flex: 1;
+        }
+        .controls-row input:focus {
+            border-color: #00aaff;
+            box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.2);
+            outline: none;
+        }
 
-/* Copy Button */
-.copy-btn {
-    padding:5px 10px;
-    font-size:13px;
-    cursor:pointer;
-    background: linear-gradient(90deg,#00aaff,#00ffcc);
-    color:#111;
-    border:none;
-    border-radius:5px;
-    font-weight:bold;
-    transition:0.2s;
-}
-.copy-btn:hover { opacity:0.85; transform:translateY(-1px); }
+        .preset-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .preset-btn {
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .preset-btn:hover {
+            background: var(--gradient);
+            color: #111;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+        .preset-btn.active {
+            background: var(--gradient);
+            color: #111;
+            border-color: transparent;
+        }
 
-/* Footer */
-footer {
-    text-align:center;
-    padding:15px 0;
-    background:#0f0f0f;
-    margin-top:auto;
-    border-top:1px solid #333;
-    font-size:14px;
-    color:#888;
-}
+        .action-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .action-btn {
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .action-btn.primary {
+            background: var(--gradient);
+            color: #111;
+            border-color: transparent;
+        }
+        .action-btn.danger {
+            background: #ff4466;
+            color: #fff;
+            border-color: transparent;
+        }
+        .action-btn.success {
+            background: #00cc88;
+            color: #111;
+            border-color: transparent;
+        }
+        .action-btn.warning {
+            background: #ffaa33;
+            color: #111;
+            border-color: transparent;
+        }
 
-/* Responsive */
-@media(max-width:600px){
-    #controls { flex-direction:column; align-items:center; }
-    .comb-container { flex-direction:column; align-items:flex-start; gap:5px; }
-}
-</style>
+        /* ===== Stats ===== */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            padding: 8px 0 4px;
+            font-size: 0.85rem;
+            color: var(--text2);
+            border-top: 1px solid var(--border);
+            margin-top: 10px;
+            padding-top: 12px;
+        }
+        .stats-bar span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .stats-bar .num {
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .stats-bar .badge {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* ===== Progress ===== */
+        .progress-wrap {
+            width: 100%;
+            margin: 10px 0 4px;
+            display: none;
+        }
+        .progress-wrap.active {
+            display: block;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--progress-bg);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--progress-fill);
+            border-radius: 30px;
+            transition: width 0.2s ease;
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text2);
+            margin-top: 4px;
+        }
+
+        /* ===== Output ===== */
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 10px;
+        }
+        .output-header .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .output-header .left .count-badge {
+            background: var(--bg3);
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text2);
+        }
+        .filter-input {
+            background: var(--input-bg);
+            color: var(--input-text);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: 180px;
+            max-width: 100%;
+            transition: 0.2s;
+        }
+        .filter-input:focus {
+            border-color: #00aaff;
+            box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.15);
+            outline: none;
+        }
+        .filter-input::placeholder {
+            color: var(--text2);
+            opacity: 0.6;
+        }
+
+        #output {
+            background: var(--bg2);
+            border-radius: 16px;
+            padding: 12px;
+            max-height: 460px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: background 0.3s, border 0.3s;
+            min-height: 80px;
+        }
+        #output:empty::after {
+            content: 'No items generated yet. Click Generate to start.';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text2);
+            font-size: 0.95rem;
+            height: 80px;
+            opacity: 0.6;
+            text-align: center;
+        }
+
+        .comb-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg3);
+            padding: 8px 14px;
+            margin: 4px 0;
+            border-radius: 10px;
+            transition: 0.15s;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+        .comb-item:hover {
+            background: var(--card-hover);
+            border-color: var(--border);
+        }
+        .comb-item .text {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            word-break: break-all;
+            flex: 1;
+            min-width: 0;
+            color: var(--text);
+        }
+        .comb-item .copy-btn {
+            padding: 4px 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: var(--copy-btn-bg);
+            color: #111;
+            transition: 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .comb-item .copy-btn:hover {
+            transform: scale(1.05);
+            opacity: 0.85;
+        }
+        .comb-item .index {
+            color: var(--text2);
+            font-size: 0.7rem;
+            font-weight: 600;
+            min-width: 32px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            text-align: center;
+            padding: 18px 0 12px;
+            margin-top: auto;
+            border-top: 1px solid var(--footer-border);
+            font-size: 0.8rem;
+            color: var(--text2);
+            letter-spacing: 0.3px;
+        }
+        footer a {
+            color: #00aaff;
+            text-decoration: none;
+        }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--bg2);
+            color: var(--text);
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            font-size: 0.9rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: 0.4s ease;
+            pointer-events: none;
+            z-index: 999;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            border-color: #00cc88;
+        }
+        .toast.error {
+            border-color: #ff4466;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 700px) {
+            .app-header h1 {
+                font-size: 1.5rem;
+            }
+            .controls-card {
+                padding: 14px 12px;
+            }
+            .controls-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .controls-row label {
+                width: 100%;
+            }
+            .controls-row input[type="number"] {
+                width: 60px;
+            }
+            .controls-row input[type="text"] {
+                min-width: 100%;
+            }
+            .action-btns {
+                justify-content: center;
+            }
+            .action-btn {
+                padding: 6px 14px;
+                font-size: 0.82rem;
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+            .preset-btns {
+                justify-content: center;
+            }
+            .stats-bar {
+                font-size: 0.75rem;
+                gap: 8px 14px;
+                justify-content: center;
+            }
+            .output-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .output-header .left {
+                justify-content: center;
+            }
+            .filter-input {
+                width: 100%;
+            }
+            .comb-item {
+                padding: 6px 10px;
+                flex-wrap: wrap;
+            }
+            .comb-item .text {
+                font-size: 0.85rem;
+                width: 100%;
+                order: 1;
+            }
+            .comb-item .index {
+                font-size: 0.65rem;
+                min-width: 24px;
+                order: 0;
+            }
+            .comb-item .copy-btn {
+                font-size: 0.7rem;
+                padding: 3px 12px;
+                order: 2;
+            }
+            #output {
+                max-height: 340px;
+                padding: 8px;
+            }
+            .theme-toggle {
+                font-size: 0.9rem;
+                padding: 4px 12px;
+            }
+            .toast {
+                font-size: 0.8rem;
+                padding: 8px 18px;
+                bottom: 20px;
+                white-space: normal;
+                max-width: 90%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 0 6px;
+            }
+            .app-header h1 {
+                font-size: 1.25rem;
+            }
+            .controls-card {
+                padding: 10px 8px;
+                border-radius: 12px;
+            }
+            .action-btn {
+                font-size: 0.75rem;
+                padding: 5px 10px;
+            }
+            .stats-bar {
+                font-size: 0.7rem;
+                gap: 4px 10px;
+            }
+            .comb-item .text {
+                font-size: 0.78rem;
+            }
+            #output {
+                max-height: 280px;
+                padding: 6px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .controls-card {
+                padding: 24px 28px;
+            }
+            #output {
+                max-height: 560px;
+                padding: 18px;
+            }
+        }
+
+        /* ===== Loading shimmer ===== */
+        .shimmer {
+            animation: shimmer 1.5s infinite linear;
+            background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%);
+            background-size: 200% 100%;
+            border-radius: 8px;
+        }
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* ===== Utility ===== */
+        .hidden {
+            display: none !important;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gap-4 {
+            gap: 4px;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+        .text-muted {
+            color: var(--text2);
+        }
+        .text-sm {
+            font-size: 0.8rem;
+        }
+        .font-mono {
+            font-family: 'Courier New', monospace;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .mt-1 {
+            margin-top: 6px;
+        }
+        .mb-1 {
+            margin-bottom: 6px;
+        }
+    </style>
 </head>
 <body>
 
-<h1>KeyGen</h1>
+    <!-- ===== TOAST ===== -->
+    <div id="toast" class="toast"></div>
 
-<div id="controls">
-  <label>Max Length (N ≤ 3 recommended): 
-    <input type="number" id="maxLen" value="2" min="1" max="3">
-  </label>
-  <button onclick="startGeneration()">Generate</button>
-</div>
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+        <h1>🔑 KeyGen</h1>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <span id="themeIcon">🌙</span>
+                <span id="themeLabel">Dark</span>
+            </button>
+        </div>
+    </header>
 
-<div id="status">Waiting...</div>
-<div id="output"></div>
+    <!-- ===== CONTROLS ===== -->
+    <section class="controls-card" id="controlsCard">
+        <!-- Row 1: Character Set -->
+        <div class="controls-row">
+            <label style="flex:1; min-width:100%;">
+                <span>🔤 Character Set</span>
+                <input type="text" id="charSetInput" value="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" />
+            </label>
+        </div>
+        <div class="controls-row">
+            <div class="preset-btns">
+                <button class="preset-btn active" data-preset="alnum">A‑Z a‑z 0‑9</button>
+                <button class="preset-btn" data-preset="lower">a‑z</button>
+                <button class="preset-btn" data-preset="upper">A‑Z</button>
+                <button class="preset-btn" data-preset="digits">0‑9</button>
+                <button class="preset-btn" data-preset="symbols">!@#$%…</button>
+                <button class="preset-btn" data-preset="all">All ASCII</button>
+            </div>
+        </div>
 
-<footer>Humayun Shariar Himu</footer>
+        <!-- Row 2: Lengths -->
+        <div class="controls-row">
+            <label>Min Length <input type="number" id="minLen" value="1" min="1" max="4" /></label>
+            <label>Max Length <input type="number" id="maxLen" value="2" min="1" max="4" /></label>
+            <span class="text-muted text-sm" style="margin-left:4px;">
+                ⚠️ N≤3 recommended for full sets
+            </span>
+        </div>
 
-<script>
-const chars = [
-'a','b','c','d','e','f','g','h','i','j','k','l','m',
-'n','o','p','q','r','s','t','u','v','w','x','y','z',
-'A','B','C','D','E','F','G','H','I','J','K','L','M',
-'N','O','P','Q','R','S','T','U','V','W','X','Y','Z',
-'0','1','2','3','4','5','6','7','8','9',
-'`','~','!','@','#','$','%','^','&','*','(',')',
-'-','_','=','+','[',']','{','}','\\','|',';',
-':',"'",'"','.',',','<','>','/','?'
-];
+        <!-- Row 3: Actions -->
+        <div class="controls-row">
+            <div class="action-btns">
+                <button class="action-btn primary" id="btnGenerate">▶ Generate</button>
+                <button class="action-btn warning" id="btnPause" disabled>⏸ Pause</button>
+                <button class="action-btn danger" id="btnStop" disabled>⏹ Stop</button>
+                <button class="action-btn" id="btnClear">🗑 Clear</button>
+            </div>
+            <div class="action-btns" style="margin-left:auto;">
+                <button class="action-btn success" id="btnCopyAll" disabled>📋 Copy All</button>
+                <button class="action-btn success" id="btnDownload" disabled>📥 Download</button>
+            </div>
+        </div>
 
-let running=false;
+        <!-- Progress -->
+        <div class="progress-wrap" id="progressWrap">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressLabel">0%</span>
+                <span id="progressCount">0 / 0</span>
+            </div>
+        </div>
 
-function startGeneration(){
-  if(running) return;
-  running=true;
+        <!-- Stats -->
+        <div class="stats-bar">
+            <span>📊 Generated: <span class="num" id="statGenerated">0</span></span>
+            <span>📦 Total possible: <span class="num" id="statTotal">0</span></span>
+            <span>⏱️ Status: <span id="statStatus" class="badge">Idle</span></span>
+            <span>🧩 Length: <span id="statLength" class="num">-</span></span>
+        </div>
+    </section>
 
-  const N = parseInt(document.getElementById("maxLen").value);
-  const output = document.getElementById("output");
-  const status = document.getElementById("status");
-  output.innerHTML="";
-  status.textContent="Starting generation...";
+    <!-- ===== OUTPUT ===== -->
+    <div class="output-header">
+        <div class="left">
+            <span class="count-badge" id="resultCount">0 items</span>
+            <span class="text-muted text-sm">|</span>
+            <span class="text-muted text-sm" id="resultInfo">Filter all</span>
+        </div>
+        <div>
+            <input class="filter-input" id="filterInput" type="text" placeholder="🔍 Filter results…" />
+        </div>
+    </div>
+    <div id="output"></div>
 
-  let batchSize = 100; 
-  let addedCount=0;
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        Humayun Shariar Himu
+    </footer>
 
-  function* permute(array,length){
-    if(length===1){
-      for(let i=0;i<array.length;i++) yield array[i];
-    } else {
-      for(let i=0;i<array.length;i++){
-        let rest = array.slice(0,i).concat(array.slice(i+1));
-        for(let sub of permute(rest,length-1)) yield array[i]+sub;
-      }
-    }
-  }
+    <script>
+        // ================================================================
+        //  STATE
+        // ================================================================
+        const state = {
+            charSet: [],
+            minLen: 1,
+            maxLen: 2,
+            results: [], // all generated strings
+            displayed: [], // after filter
+            running: false,
+            paused: false,
+            stopped: false,
+            currentLength: 1,
+            totalGenerated: 0,
+            totalPossible: 0,
+            generator: null,
+            timerId: null,
+            batchSize: 80,
+            isGenerating: false,
+            theme: 'dark',
+        };
 
-  let currentLength=1;
-  let permGen=permute(chars,currentLength);
+        // ================================================================
+        //  DOM REFS
+        // ================================================================
+        const $ = (id) => document.getElementById(id);
+        const outputEl = $('output');
+        const filterInput = $('filterInput');
+        const charSetInput = $('charSetInput');
+        const minLenInput = $('minLen');
+        const maxLenInput = $('maxLen');
+        const btnGenerate = $('btnGenerate');
+        const btnPause = $('btnPause');
+        const btnStop = $('btnStop');
+        const btnClear = $('btnClear');
+        const btnCopyAll = $('btnCopyAll');
+        const btnDownload = $('btnDownload');
+        const progressWrap = $('progressWrap');
+        const progressFill = $('progressFill');
+        const progressLabel = $('progressLabel');
+        const progressCount = $('progressCount');
+        const statGenerated = $('statGenerated');
+        const statTotal = $('statTotal');
+        const statStatus = $('statStatus');
+        const statLength = $('statLength');
+        const resultCount = $('resultCount');
+        const resultInfo = $('resultInfo');
+        const toastEl = $('toast');
+        const themeToggle = $('themeToggle');
+        const themeIcon = $('themeIcon');
+        const themeLabel = $('themeLabel');
 
-  function loadBatch(){
-    let count=0;
-    while(count<batchSize){
-      let next = permGen.next();
-      if(next.done){
-        if(currentLength<N){
-          currentLength++;
-          permGen = permute(chars,currentLength);
-          continue;
-        } else {
-          status.textContent=`Done! Total ${addedCount} items generated.`;
-          running=false;
-          return;
+        // ================================================================
+        //  PRESETS
+        // ================================================================
+        const PRESETS = {
+            alnum: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+            lower: 'abcdefghijklmnopqrstuvwxyz',
+            upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            digits: '0123456789',
+            symbols: '`~!@#$%^&*()-_=+[]{}\\|;:\'",.<>/?',
+            all: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789`~!@#$%^&*()-_=+[]{}\\|;:\'",.<>/?'
+        };
+
+        // ================================================================
+        //  THEME
+        // ================================================================
+        function setTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme === 'dark' ? '' : 'light');
+            themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+            themeLabel.textContent = theme === 'dark' ? 'Dark' : 'Light';
+            localStorage.setItem('keygen-theme', theme);
         }
-      }
-      addItem(next.value);
-      addedCount++;
-      count++;
-    }
-    status.textContent=`Generating length ${currentLength}... Total items: ${addedCount}`;
-    setTimeout(loadBatch,0);
-  }
 
-  function addItem(str){
-    const div=document.createElement("div");
-    div.className="comb-container";
-    const span=document.createElement("span");
-    span.className="comb-text";
-    span.textContent=str;
-    const btn=document.createElement("button");
-    btn.className="copy-btn";
-    btn.textContent="Copy";
-    btn.onclick=()=>{
-      navigator.clipboard.writeText(str);
-      btn.textContent="Copied!";
-      setTimeout(()=>btn.textContent="Copy",800);
-    };
-    div.appendChild(span);
-    div.appendChild(btn);
-    output.appendChild(div);
-  }
+        function toggleTheme() {
+            setTheme(state.theme === 'dark' ? 'light' : 'dark');
+        }
 
-  loadBatch();
-}
-</script>
+        // load saved theme
+        const savedTheme = localStorage.getItem('keygen-theme');
+        if (savedTheme) setTheme(savedTheme);
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            setTheme('light');
+        }
 
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // ================================================================
+        //  TOAST
+        // ================================================================
+        let toastTimer = null;
+
+        function showToast(msg, type = '') {
+            toastEl.textContent = msg;
+            toastEl.className = 'toast ' + type;
+            // force reflow
+            void toastEl.offsetWidth;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2000);
+        }
+
+        // ================================================================
+        //  UTILITY
+        // ================================================================
+        function factorial(n) {
+            if (n <= 1) return 1;
+            let r = 1;
+            for (let i = 2; i <= n; i++) r *= i;
+            return r;
+        }
+
+        function permutationCount(n, r) {
+            if (r > n) return 0;
+            let result = 1;
+            for (let i = n - r + 1; i <= n; i++) result *= i;
+            return result;
+        }
+
+        function formatNum(n) {
+            if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+            if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+            return n.toString();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ================================================================
+        //  GENERATOR  (permutations, no repetition)
+        // ================================================================
+        function* permuteGen(arr, length) {
+            if (length === 0) { yield ''; return; }
+            if (length === 1) {
+                for (let i = 0; i < arr.length; i++) yield arr[i];
+                return;
+            }
+            // Use iterative Heap's algorithm style for each combination?
+            // For simplicity we use recursion with yield.
+            // But for large sets this can be slow in generators.
+            // We'll use a stack-based approach for better performance.
+            // Actually, let's use a simple recursive generator with backtracking.
+            const used = new Array(arr.length).fill(false);
+            const current = [];
+
+            function* backtrack(depth) {
+                if (depth === length) {
+                    yield current.join('');
+                    return;
+                }
+                for (let i = 0; i < arr.length; i++) {
+                    if (used[i]) continue;
+                    used[i] = true;
+                    current.push(arr[i]);
+                    yield* backtrack(depth + 1);
+                    current.pop();
+                    used[i] = false;
+                }
+            }
+            yield* backtrack(0);
+        }
+
+        // ================================================================
+        //  UPDATE UI
+        // ================================================================
+        function updateStats() {
+            statGenerated.textContent = formatNum(state.totalGenerated);
+            const total = state.totalPossible || 0;
+            statTotal.textContent = formatNum(total);
+            if (state.running) {
+                statStatus.textContent = state.paused ? '⏸ Paused' : '⏳ Generating';
+                statStatus.className = 'badge';
+                if (state.paused) statStatus.style.background = '#ffaa33';
+                else statStatus.style.background = '#00aaff';
+            } else {
+                statStatus.textContent = state.totalGenerated > 0 ? '✅ Done' : 'Idle';
+                statStatus.className = 'badge';
+                statStatus.style.background = state.totalGenerated > 0 ? '#00cc88' : '';
+            }
+            statLength.textContent = state.running ? state.currentLength : (state.totalGenerated > 0 ? '✔' : '-');
+            resultCount.textContent = state.displayed.length + ' items';
+            if (state.displayed.length !== state.results.length) {
+                resultInfo.textContent = `Showing ${state.displayed.length} of ${state.results.length}`;
+            } else {
+                resultInfo.textContent = state.results.length > 0 ? 'All items' : 'Filter all';
+            }
+            // buttons
+            btnCopyAll.disabled = state.results.length === 0;
+            btnDownload.disabled = state.results.length === 0;
+            btnGenerate.disabled = state.running && !state.paused;
+            btnPause.disabled = !state.running || state.paused;
+            btnStop.disabled = !state.running;
+            if (state.running && state.paused) {
+                btnGenerate.textContent = '▶ Resume';
+                btnGenerate.disabled = false;
+            } else if (state.running) {
+                btnGenerate.textContent = '⏳ Running…';
+                btnGenerate.disabled = true;
+            } else {
+                btnGenerate.textContent = '▶ Generate';
+                btnGenerate.disabled = false;
+            }
+        }
+
+        function updateProgress(percent, current, total) {
+            if (total > 0) {
+                progressWrap.classList.add('active');
+                progressFill.style.width = Math.min(percent, 100) + '%';
+                progressLabel.textContent = Math.min(percent, 100).toFixed(1) + '%';
+                progressCount.textContent = formatNum(current) + ' / ' + formatNum(total);
+            } else {
+                progressWrap.classList.remove('active');
+            }
+        }
+
+        function renderResults() {
+            const filter = filterInput.value.trim().toLowerCase();
+            let filtered = state.results;
+            if (filter) {
+                filtered = state.results.filter(s => s.toLowerCase().includes(filter));
+            }
+            state.displayed = filtered;
+
+            // clear output
+            outputEl.innerHTML = '';
+            if (filtered.length === 0) {
+                if (state.results.length === 0) {
+                    // show empty state via CSS :empty
+                } else {
+                    const msg = document.createElement('div');
+                    msg.style.cssText =
+                        'text-align:center;color:var(--text2);padding:30px 0;font-size:0.95rem;opacity:0.6;';
+                    msg.textContent = '🔍 No results match your filter.';
+                    outputEl.appendChild(msg);
+                }
+                updateStats();
+                return;
+            }
+
+            // Use DocumentFragment for performance
+            const fragment = document.createDocumentFragment();
+            // show latest first (most recent at top)
+            const start = Math.max(0, filtered.length - 10000); // limit rendering for performance
+            const toRender = filtered.slice(start);
+
+            toRender.forEach((str, idx) => {
+                const div = document.createElement('div');
+                div.className = 'comb-item';
+
+                const indexSpan = document.createElement('span');
+                indexSpan.className = 'index';
+                indexSpan.textContent = (start + idx + 1);
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'text';
+                textSpan.textContent = str;
+
+                const btn = document.createElement('button');
+                btn.className = 'copy-btn';
+                btn.textContent = 'Copy';
+                btn.setAttribute('data-value', str);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const val = btn.getAttribute('data-value');
+                    navigator.clipboard.writeText(val).then(() => {
+                        btn.textContent = '✓ Copied!';
+                        btn.style.background = '#00cc88';
+                        setTimeout(() => {
+                            btn.textContent = 'Copy';
+                            btn.style.background = '';
+                        }, 800);
+                        showToast(`📋 Copied: ${val}`, 'success');
+                    }).catch(() => {
+                        // fallback
+                        const ta = document.createElement('textarea');
+                        ta.value = val;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        btn.textContent = '✓ Copied!';
+                        setTimeout(() => { btn.textContent = 'Copy'; }, 800);
+                        showToast(`📋 Copied: ${val}`, 'success');
+                    });
+                });
+
+                div.appendChild(indexSpan);
+                div.appendChild(textSpan);
+                div.appendChild(btn);
+                fragment.appendChild(div);
+            });
+
+            outputEl.appendChild(fragment);
+            updateStats();
+        }
+
+        // ================================================================
+        //  GENERATION CONTROL
+        // ================================================================
+        function getCharSet() {
+            return charSetInput.value.split('');
+        }
+
+        function calculateTotal(charSet, minLen, maxLen) {
+            const n = charSet.length;
+            let total = 0;
+            for (let len = minLen; len <= maxLen; len++) {
+                total += permutationCount(n, len);
+            }
+            return total;
+        }
+
+        function startGeneration() {
+            if (state.running && !state.paused) return;
+            if (state.running && state.paused) {
+                // Resume
+                state.paused = false;
+                updateStats();
+                showToast('▶ Resumed', 'success');
+                runGenerator();
+                return;
+            }
+
+            // Fresh start
+            const charSet = getCharSet();
+            if (charSet.length === 0) {
+                showToast('⚠️ Character set is empty!', 'error');
+                return;
+            }
+            const minLen = parseInt(minLenInput.value) || 1;
+            const maxLen = parseInt(maxLenInput.value) || 1;
+            if (minLen < 1 || maxLen < 1 || minLen > maxLen) {
+                showToast('⚠️ Invalid length range.', 'error');
+                return;
+            }
+            if (maxLen > 4) {
+                if (!confirm('⚠️ Max length > 4 may generate millions of items and cause performance issues. Continue?')) {
+                    return;
+                }
+            }
+            // Warn if total is huge
+            const total = calculateTotal(charSet, minLen, maxLen);
+            if (total > 2000000) {
+                if (!confirm(`⚠️ This will generate about ${formatNum(total)} items, which may take a long time. Continue?`)) {
+                    return;
+                }
+            }
+
+            // Reset state
+            state.charSet = charSet;
+            state.minLen = minLen;
+            state.maxLen = maxLen;
+            state.results = [];
+            state.displayed = [];
+            state.totalGenerated = 0;
+            state.totalPossible = total;
+            state.currentLength = minLen;
+            state.running = true;
+            state.paused = false;
+            state.stopped = false;
+            state.generator = null;
+            state.isGenerating = false;
+
+            outputEl.innerHTML = '';
+            updateStats();
+            updateProgress(0, 0, total);
+            showToast(`🚀 Starting generation (${formatNum(total)} items)`, 'success');
+
+            // create generator for first length
+            state.generator = permuteGen(charSet, minLen);
+            runGenerator();
+        }
+
+        function runGenerator() {
+            if (state.stopped || !state.running || state.paused) {
+                state.isGenerating = false;
+                if (state.stopped) {
+                    state.running = false;
+                    updateStats();
+                    progressWrap.classList.remove('active');
+                    showToast('⏹ Generation stopped.', '');
+                }
+                return;
+            }
+
+            state.isGenerating = true;
+            const batch = state.batchSize;
+            let count = 0;
+            const gen = state.generator;
+
+            // check if we need to move to next length
+            function ensureGenerator() {
+                if (!gen) return false;
+                // We need to check if generator is exhausted
+                // We'll try to get next value and if done, advance length
+                return true;
+            }
+
+            function processBatch() {
+                if (state.stopped || !state.running || state.paused) {
+                    state.isGenerating = false;
+                    if (state.stopped) {
+                        state.running = false;
+                        updateStats();
+                        progressWrap.classList.remove('active');
+                        showToast('⏹ Stopped.', '');
+                    } else if (state.paused) {
+                        updateStats();
+                        showToast('⏸ Paused.', '');
+                    }
+                    return;
+                }
+
+                let added = 0;
+                while (added < batch) {
+                    const next = gen.next();
+                    if (next.done) {
+                        // Move to next length
+                        if (state.currentLength < state.maxLen) {
+                            state.currentLength++;
+                            state.generator = permuteGen(state.charSet, state.currentLength);
+                            // recurse to continue with new generator
+                            processBatch();
+                            return;
+                        } else {
+                            // All done
+                            state.running = false;
+                            state.isGenerating = false;
+                            state.generator = null;
+                            updateStats();
+                            progressWrap.classList.remove('active');
+                            showToast(`✅ Done! Generated ${formatNum(state.totalGenerated)} items.`, 'success');
+                            renderResults();
+                            return;
+                        }
+                    }
+                    const value = next.value;
+                    state.results.push(value);
+                    state.totalGenerated++;
+                    added++;
+                }
+
+                // Update UI
+                const total = state.totalPossible || 1;
+                const percent = (state.totalGenerated / total) * 100;
+                updateProgress(percent, state.totalGenerated, total);
+                updateStats();
+
+                // Render incrementally (throttled)
+                renderResults();
+
+                // Continue
+                state.timerId = setTimeout(processBatch, 0);
+            }
+
+            // start batch processing
+            if (state.timerId) clearTimeout(state.timerId);
+            processBatch();
+        }
+
+        function pauseGeneration() {
+            if (!state.running || state.paused) return;
+            state.paused = true;
+            state.isGenerating = false;
+            if (state.timerId) {
+                clearTimeout(state.timerId);
+                state.timerId = null;
+            }
+            updateStats();
+            showToast('⏸ Paused.', '');
+        }
+
+        function stopGeneration() {
+            if (!state.running) return;
+            state.stopped = true;
+            state.running = false;
+            state.paused = false;
+            state.isGenerating = false;
+            if (state.timerId) {
+                clearTimeout(state.timerId);
+                state.timerId = null;
+            }
+            state.generator = null;
+            updateStats();
+            progressWrap.classList.remove('active');
+            showToast('⏹ Stopped.', '');
+        }
+
+        function clearResults() {
+            if (state.running) {
+                if (!confirm('Generation is running. Stop and clear?')) return;
+                stopGeneration();
+            }
+            state.results = [];
+            state.displayed = [];
+            state.totalGenerated = 0;
+            state.totalPossible = 0;
+            state.currentLength = state.minLen || 1;
+            outputEl.innerHTML = '';
+            updateStats();
+            updateProgress(0, 0, 0);
+            progressWrap.classList.remove('active');
+            showToast('🗑 Cleared.', '');
+        }
+
+        // ================================================================
+        //  COPY ALL & DOWNLOAD
+        // ================================================================
+        function copyAll() {
+            if (state.results.length === 0) {
+                showToast('⚠️ Nothing to copy.', 'error');
+                return;
+            }
+            const text = state.results.join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`📋 Copied ${formatNum(state.results.length)} items!`, 'success');
+            }).catch(() => {
+                // fallback
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`📋 Copied ${formatNum(state.results.length)} items!`, 'success');
+            });
+        }
+
+        function downloadTxt() {
+            if (state.results.length === 0) {
+                showToast('⚠️ Nothing to download.', 'error');
+                return;
+            }
+            const text = state.results.join('\n');
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `keygen_${state.results.length}_items.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`📥 Downloaded ${formatNum(state.results.length)} items.`, 'success');
+        }
+
+        // ================================================================
+        //  PRESET HANDLING
+        // ================================================================
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.preset;
+                if (key && PRESETS[key]) {
+                    charSetInput.value = PRESETS[key];
+                    // highlight active
+                    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    showToast(`🔤 Preset: ${btn.textContent}`, '');
+                }
+            });
+        });
+
+        // ================================================================
+        //  FILTER
+        // ================================================================
+        filterInput.addEventListener('input', () => {
+            renderResults();
+        });
+
+        // ================================================================
+        //  EVENT BINDINGS
+        // ================================================================
+        btnGenerate.addEventListener('click', startGeneration);
+        btnPause.addEventListener('click', pauseGeneration);
+        btnStop.addEventListener('click', stopGeneration);
+        btnClear.addEventListener('click', clearResults);
+        btnCopyAll.addEventListener('click', copyAll);
+        btnDownload.addEventListener('click', downloadTxt);
+
+        // Enter key on length inputs triggers generate
+        minLenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startGeneration(); });
+        maxLenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startGeneration(); });
+        charSetInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startGeneration(); });
+
+        // ================================================================
+        //  INIT
+        // ================================================================
+        updateStats();
+        renderResults();
+
+        // Handle window resize for responsive adjustments
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                // any responsive adjustments
+            }, 200);
+        });
+
+        console.log('🔑 KeyGen Pro loaded. Enjoy!');
+        console.log(`📦 Character set size: ${charSetInput.value.length}`);
+    </script>
 </body>
 </html>
